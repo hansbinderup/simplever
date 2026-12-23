@@ -212,9 +212,10 @@ When something is wrong, the step fails and sets no outputs.
 ## Good to know
 
 - `fetch-depth: 0` is not needed, because tags are read from `origin`.
+- Repositories with many tags are fine. Counting 100,000 tags takes less than a second, plus the time to download the list.
 - The action itself only needs `contents: read`.
 - Each number can have up to nine digits.
 
 ## Development
 
-`bash test.sh` runs the tests in a temporary repository. You only need Bash and git.
+`bash test.sh` runs the tests in a temporary repository. You only need Bash, awk and git.

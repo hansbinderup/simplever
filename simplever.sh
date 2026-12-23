@@ -73,18 +73,18 @@ for entry in ${starts[@]+"${starts[@]}"}; do
 done
 
 # Ask the remote, so shallow checkouts without tags still work.
-tags="$(git ls-remote --tags --refs origin)" || fail "could not read tags from origin"
-
-last=-1
-while read -r _ ref; do
-  tag="${ref#refs/tags/}"
-  [[ $tag == "$prefix$version."* ]] || continue
-  number="${tag#"$prefix$version."}"
-  [[ $number =~ ^$num$ ]] || continue
-  if ((number > last)); then
-    last=$number
-  fi
-done <<< "$tags"
+# awk finds the highest number, as a Bash loop is slow with many tags.
+last="$(
+  git ls-remote --tags --refs origin |
+    awk -v start="refs/tags/$prefix$version." '
+      BEGIN { last = -1 }
+      index($2, start) == 1 {
+        number = substr($2, length(start) + 1)
+        if (number ~ /^(0|[1-9][0-9]*)$/ && length(number) <= 9 && number + 0 > last) last = number + 0
+      }
+      END { print last }
+    '
+)" || fail "could not read tags from origin"
 
 if ((last >= next)); then
   next=$((last + 1))
