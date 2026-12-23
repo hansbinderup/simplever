@@ -11,6 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - run: bash test.sh
+      - run: bash benchmark.sh 1000 100000
 
       # The steps below check that action.yml passes everything through.
       - id: inputs

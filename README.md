@@ -1,6 +1,6 @@
 # simplever
 
-A GitHub Action that gives you the next version number. No commit rules, no dependencies, and it never writes to your repository.
+A [blazingly fast](#benchmarks) GitHub Action that gives you the next version number. No commit rules, no dependencies, and it never writes to your repository.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/assets/version-dark.svg">
@@ -212,9 +212,23 @@ When something is wrong, the step fails and sets no outputs.
 ## Good to know
 
 - `fetch-depth: 0` is not needed, because tags are read from `origin`.
-- Repositories with many tags are fine. Counting 100,000 tags takes less than a second, plus the time to download the list.
 - The action itself only needs `contents: read`.
 - Each number can have up to nine digits.
+
+## Benchmarks
+
+One million tags in about 1.5 seconds. Your repository probably takes 0.01.
+
+| Tags | On many lines | On one line |
+| ---: | ---: | ---: |
+| 1,000 | 0.01 s | 0.01 s |
+| 10,000 | 0.02 s | 0.03 s |
+| 100,000 | 0.15 s | 0.18 s |
+| 1,000,000 | 1.32 s | 1.54 s |
+
+Best of three runs on two cores of a 2.8 GHz Intel Xeon, with a local repository. On GitHub, add the time to download the list of tags, which is about 6 MB for 100,000 tags.
+
+Run them yourself with `bash benchmark.sh`, or `bash benchmark.sh 5000` for a given number of tags.
 
 ## Development
 
