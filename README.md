@@ -234,3 +234,7 @@ Run them yourself with `bash benchmark.sh`, or `bash benchmark.sh 5000` for a gi
 ## Development
 
 `bash test.sh` runs the tests in a temporary repository. You only need Bash, awk and git.
+
+## License
+
+[MIT](LICENSE)
