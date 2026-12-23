@@ -9,7 +9,7 @@ A [blazingly fast](#benchmarks) GitHub Action that gives you the next version nu
 
 ## Quick start
 
-**1. Choose a release line** in `.github/semver.yml`:
+**1. Choose a release line** in `.github/simplever.yml`:
 
 ```yaml
 version: 2.0
@@ -56,20 +56,16 @@ Tags for other lines and pre-releases such as `v2.0.4-rc.1` are ignored. The num
 
 ## Settings
 
-Put these in `.github/semver.yml`, or set them under `with:` in the workflow. Only `version` is required.
+Put these in `.github/simplever.yml`, or set them under `with:` in the workflow. Only `version` is required.
 
 | Name | Example | What it does |
 | --- | --- | --- |
 | `version` | `2.0` | The release line to count on |
 | [`start`](#start-from-a-given-version) | `2.0.15` | Lowest version for a line |
 | [`max`](#stop-at-a-limit) | `255` | Highest value for the last number |
+| [`tag-prefix`](#change-the-tag-prefix) | `release-` | Text in front of the version in tags, `v` by default |
 
-Two more can only be set in the workflow:
-
-| Name | Default | What it does |
-| --- | --- | --- |
-| `config` | `.github/semver.yml` | Path to the config file |
-| [`tag-prefix`](#change-the-tag-prefix) | `v` | Text in front of the version in tags |
+To use another config file, set `config` in the workflow to its path.
 
 If a setting is in both places, the workflow wins. With `version` in the workflow, you do not need a config file:
 
@@ -163,6 +159,11 @@ This gives 2.0.1.0, then 2.0.1.1. The fourth number is in the `bugfix` output, a
 
 ### Change the tag prefix
 
+```yaml
+version: 2.0
+tag-prefix: release-
+```
+
 | `tag-prefix` | Tag |
 | --- | --- |
 | `v` | `v2.0.15` |
@@ -173,19 +174,24 @@ A prefix can contain letters, digits, `.`, `_`, `/` and `-`.
 
 ### Version several projects in one repository
 
-Each prefix is counted on its own. Give every project a prefix and a config file:
+Each prefix is counted on its own. Give every project a config file with its own prefix, such as `app/simplever.yml`:
+
+```yaml
+version: 2.0
+tag-prefix: app/v
+```
+
+Then point to the files in the workflow:
 
 ```yaml
 - id: app
   uses: hansbinderup/simplever@v1
   with:
-    config: app/semver.yml
-    tag-prefix: app/v
+    config: app/simplever.yml
 - id: firmware
   uses: hansbinderup/simplever@v1
   with:
-    config: firmware/semver.yml
-    tag-prefix: firmware/v
+    config: firmware/simplever.yml
 ```
 
 ## Troubleshooting
@@ -194,13 +200,13 @@ When something is wrong, the step fails and sets no outputs.
 
 | Message | What to do |
 | --- | --- |
-| `no version input and no config file` | Add `.github/semver.yml` or set `version`. Check that `actions/checkout` runs first. |
+| `no version input and no config file` | Add `.github/simplever.yml` or set `version`. Check that `actions/checkout` runs first. |
 | `version must look like 2.0 or 2.0.1` | Use two or three numbers, without a prefix or leading zeros. |
 | `start versions must look like…` | Write full versions, such as `2.0.15` and not `2.0`. |
 | `start has more than one version` | Keep one entry per line. |
 | `max must be a whole number` | Use a number such as `255`. |
 | `next version … is above max` | Move on to a new line, or raise `max`. |
-| `expected 'version:', 'max:' or…` | Fix the row in the message. The file takes only `version`, `start` and `max`, plus comments. |
+| `expected 'version:', 'max:'…` | Fix the row in the message. The file takes only `version`, `start`, `max` and `tag-prefix`, plus comments. |
 | `duplicate key` | Remove the repeated setting. |
 | `invalid tag-prefix` | Use only the [allowed characters](#change-the-tag-prefix). |
 | `could not read tags from origin` | Run `actions/checkout` first, with access to the repository. |
