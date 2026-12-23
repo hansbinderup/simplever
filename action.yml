@@ -1,0 +1,52 @@
+name: simplever
+description: Get the next semantic version for a release line, based on git tags
+inputs:
+  version:
+    description: Release line, e.g. "2.0" for 2.0.N or "2.0.1" for 2.0.1.N. Overrides the config file.
+    default: ""
+  start:
+    description: Lowest version for each line, one per row, e.g. "2.0.15". Replaces the list in the config file.
+    default: ""
+  max:
+    description: Highest value allowed for the last number, e.g. "255". Fails if the next version is above it. Overrides the config file.
+    default: ""
+  config:
+    description: Path to the config file
+    default: .github/semver.yml
+  tag-prefix:
+    description: Text in front of the version in git tags
+    default: v
+outputs:
+  version:
+    description: Next version, e.g. 2.0.15
+    value: ${{ steps.next.outputs.version }}
+  tag:
+    description: Next version with the tag prefix, e.g. v2.0.15
+    value: ${{ steps.next.outputs.tag }}
+  previous-tag:
+    description: Highest existing tag on the release line, empty if there is none
+    value: ${{ steps.next.outputs.previous-tag }}
+  major:
+    description: First number
+    value: ${{ steps.next.outputs.major }}
+  minor:
+    description: Second number
+    value: ${{ steps.next.outputs.minor }}
+  patch:
+    description: Third number
+    value: ${{ steps.next.outputs.patch }}
+  bugfix:
+    description: Fourth number, empty for versions with three numbers
+    value: ${{ steps.next.outputs.bugfix }}
+runs:
+  using: composite
+  steps:
+    - id: next
+      shell: bash
+      env:
+        INPUT_VERSION: ${{ inputs.version }}
+        INPUT_START: ${{ inputs.start }}
+        INPUT_MAX: ${{ inputs.max }}
+        INPUT_CONFIG: ${{ inputs.config }}
+        INPUT_TAG_PREFIX: ${{ inputs.tag-prefix }}
+      run: bash "$GITHUB_ACTION_PATH/simplever.sh"

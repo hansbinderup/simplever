@@ -1,0 +1,50 @@
+name: test
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: bash test.sh
+
+      # The steps below check that action.yml passes everything through.
+      - id: inputs
+        uses: ./
+        with:
+          version: "99.0.1"
+          start: |
+            98.0.3
+            99.0.1.15
+          max: 15
+          tag-prefix: test-
+      - env:
+          GOT: ${{ toJSON(steps.inputs.outputs) }}
+          WANT: >-
+            {"version": "99.0.1.15", "tag": "test-99.0.1.15", "previous-tag": "",
+            "major": "99", "minor": "0", "patch": "1", "bugfix": "15"}
+        run: diff <(jq -S . <<< "$WANT") <(jq -S . <<< "$GOT")
+
+      - run: |
+          printf 'version: 99.0\nstart:\n  - 99.0.7\n' > .github/semver.yml
+          printf 'version: 98.0\n' > other.yml
+      - id: file
+        uses: ./
+      - id: other
+        uses: ./
+        with:
+          config: other.yml
+      - id: limit
+        uses: ./
+        continue-on-error: true
+        with:
+          max: 6
+      - env:
+          FILE: ${{ steps.file.outputs.tag }}
+          OTHER: ${{ steps.other.outputs.tag }}
+          LIMIT: ${{ steps.limit.outcome }}
+        run: test "$FILE" = v99.0.7 && test "$OTHER" = v98.0.0 && test "$LIMIT" = failure

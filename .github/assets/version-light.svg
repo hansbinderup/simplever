@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="92 12 480 192" role="img" aria-labelledby="t">
+  <title id="t">In version 2.0.15 you choose 2.0, and 15 is counted from your git tags</title>
+  <g font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono", monospace' font-size="128" font-weight="600">
+    <text x="88" y="120" textLength="232" lengthAdjust="spacingAndGlyphs" fill="#1f2328">2.0</text>
+    <text x="320" y="120" textLength="232" lengthAdjust="spacingAndGlyphs" fill="#0969da">.15</text>
+  </g>
+  <g fill="none" stroke-width="2">
+    <path d="M96 144v12h208v-12" stroke="#818b98"/>
+    <path d="M336 144v12h208v-12" stroke="#0969da"/>
+  </g>
+  <g font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif' font-size="24">
+    <text x="96" y="192" fill="#59636e">you choose</text>
+    <text x="336" y="192" fill="#0969da">counted from tags</text>
+  </g>
+</svg>

@@ -1,0 +1,114 @@
+#!/usr/bin/env bash
+# Prints the next version of a release line, based on the tags on origin.
+set -euo pipefail
+
+fail() {
+  echo "::error title=simplever::$1" >&2
+  exit 1
+}
+
+num='(0|[1-9][0-9]{0,8})'
+version=""
+start=""
+max=""
+config="${INPUT_CONFIG:-.github/semver.yml}"
+prefix="${INPUT_TAG_PREFIX-v}"
+
+[[ $prefix =~ ^[A-Za-z0-9._/-]*$ ]] || fail "invalid tag-prefix"
+
+# The config is read as text so that 2.10 does not become 2.1.
+if [[ -f $config ]]; then
+  value='["'\'']?([0-9.]+)["'\'']?[[:space:]]*(#.*)?$'
+  version_key="^version:[[:space:]]+$value"
+  max_key="^max:[[:space:]]+$value"
+  start_key='^start:[[:space:]]*(#.*)?$'
+  item="^[[:space:]]*-[[:space:]]+$value"
+  blank='^[[:space:]]*(#.*)?$'
+  n=0
+  in_start=0
+  seen_start=0
+  while IFS= read -r line || [[ -n $line ]]; do
+    n=$((n + 1))
+    line="${line%$'\r'}"
+    if [[ $line =~ $version_key ]]; then
+      [[ -z $version ]] || fail "$config:$n: duplicate key 'version'"
+      version="${BASH_REMATCH[1]}"
+      in_start=0
+    elif [[ $line =~ $max_key ]]; then
+      [[ -z $max ]] || fail "$config:$n: duplicate key 'max'"
+      max="${BASH_REMATCH[1]}"
+      in_start=0
+    elif [[ $line =~ $start_key ]]; then
+      ((seen_start == 0)) || fail "$config:$n: duplicate key 'start'"
+      in_start=1
+      seen_start=1
+    elif ((in_start)) && [[ $line =~ $item ]]; then
+      start+="${BASH_REMATCH[1]} "
+    elif [[ ! $line =~ $blank && $line != '---' ]]; then
+      fail "$config:$n: expected 'version:', 'max:' or a 'start:' list"
+    fi
+  done < "$config"
+elif [[ -z ${INPUT_VERSION:-} ]]; then
+  fail "no version input and no config file at $config"
+fi
+
+version="${INPUT_VERSION:-$version}"
+start="${INPUT_START:-$start}"
+max="${INPUT_MAX:-$max}"
+
+[[ $version =~ ^$num\.$num(\.$num)?$ ]] || fail "version must look like 2.0 or 2.0.1"
+[[ -z $max || $max =~ ^$num$ ]] || fail "max must be a whole number like 255"
+
+next=0
+seen=" "
+read -r -d '' -a starts <<< "$start" || true
+for entry in ${starts[@]+"${starts[@]}"}; do
+  [[ $entry =~ ^$num\.$num\.$num(\.$num)?$ ]] || fail "start versions must look like 2.0.15 or 2.0.1.15"
+  release="${entry%.*}"
+  [[ $seen != *" $release "* ]] || fail "start has more than one version for $release"
+  seen+="$release "
+  if [[ $release == "$version" ]]; then
+    next="${entry##*.}"
+  fi
+done
+
+# Ask the remote, so shallow checkouts without tags still work.
+tags="$(git ls-remote --tags --refs origin)" || fail "could not read tags from origin"
+
+last=-1
+while read -r _ ref; do
+  tag="${ref#refs/tags/}"
+  [[ $tag == "$prefix$version."* ]] || continue
+  number="${tag#"$prefix$version."}"
+  [[ $number =~ ^$num$ ]] || continue
+  if ((number > last)); then
+    last=$number
+  fi
+done <<< "$tags"
+
+if ((last >= next)); then
+  next=$((last + 1))
+fi
+previous=""
+if ((last >= 0)); then
+  previous="$prefix$version.$last"
+fi
+
+if [[ -n $max ]] && ((next > max)); then
+  fail "next version $version.$next is above max $max, move to a new release line"
+fi
+
+result="$version.$next"
+IFS=. read -r major minor patch bugfix <<< "$result"
+echo "$result"
+if [[ -n ${GITHUB_OUTPUT:-} ]]; then
+  {
+    echo "version=$result"
+    echo "tag=$prefix$result"
+    echo "previous-tag=$previous"
+    echo "major=$major"
+    echo "minor=$minor"
+    echo "patch=$patch"
+    echo "bugfix=$bugfix"
+  } >> "$GITHUB_OUTPUT"
+fi
