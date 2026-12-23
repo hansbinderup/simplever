@@ -211,6 +211,7 @@ When something is wrong, the step fails and sets no outputs.
 
 ## Good to know
 
+- Works on Linux, macOS and Windows runners.
 - `fetch-depth: 0` is not needed, because tags are read from `origin`.
 - The action itself only needs `contents: read`.
 - Each number can have up to nine digits.
