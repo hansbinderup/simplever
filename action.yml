@@ -14,8 +14,8 @@ inputs:
     description: Path to the config file
     default: .github/semver.yml
   tag-prefix:
-    description: Text in front of the version in git tags
-    default: v
+    description: Text in front of the version in git tags, "v" if it is not set anywhere. Overrides the config file.
+    default: "*" # not set, as an empty prefix is allowed
 outputs:
   version:
     description: Next version, e.g. 2.0.15

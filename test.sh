@@ -67,7 +67,7 @@ tag() {
 }
 
 file=.github/semver.yml
-bad_line="expected 'version:', 'max:' or a 'start:' list"
+bad_line="expected 'version:', 'max:', 'tag-prefix:' or a 'start:' list"
 bad_version="version must look like 2.0 or 2.0.1"
 bad_start="start versions must look like 2.0.15 or 2.0.1.15"
 bad_max="max must be a whole number like 255"
@@ -180,6 +180,20 @@ check "empty" 5.0.8 'version: 5.0\n' INPUT_TAG_PREFIX=
 check "text" 2.0.31 'version: 2.0\n' INPUT_TAG_PREFIX=release-
 check "path" 2.0.41 'version: 2.0\n' INPUT_TAG_PREFIX=app/v
 check "upper case is different" 2.0.0 'version: 2.0\n' INPUT_TAG_PREFIX=V
+check "in the config file" 2.0.31 'version: 2.0\ntag-prefix: release-\n'
+check "in the config file with quotes and a comment" 2.0.41 'version: 2.0\ntag-prefix: "app/v" # app\r\n'
+check "empty in the config file" 5.0.8 'version: 5.0\ntag-prefix: ""\n'
+check "empty with single quotes" 5.0.8 "version: 5.0\ntag-prefix: ''\n"
+check "after a start list" 2.0.50 'version: 2.0\nstart:\n  - 2.0.50\ntag-prefix: release-\n'
+check "input overrides the config file" 2.0.41 'version: 2.0\ntag-prefix: release-\n' INPUT_TAG_PREFIX=app/v
+check "input v overrides the config file" 2.0.16 'version: 2.0\ntag-prefix: release-\n' INPUT_TAG_PREFIX=v
+check "empty input overrides the config file" 5.0.8 'version: 5.0\ntag-prefix: release-\n' INPUT_TAG_PREFIX=
+check "input that is not set uses the config file" 2.0.31 'version: 2.0\ntag-prefix: release-\n' 'INPUT_TAG_PREFIX=*'
+check "not set anywhere is v" 2.0.16 'version: 2.0\n' 'INPUT_TAG_PREFIX=*'
+check_error "no value in the config file" "$file:2: $bad_line" 'version: 2.0\ntag-prefix: # none\n'
+check_error "not allowed in the config file" "$file:2: $bad_line" 'version: 2.0\ntag-prefix: v*\n'
+check_error "item after tag-prefix" "$file:4: $bad_line" 'version: 2.0\nstart:\ntag-prefix: v\n  - 2.0.15\n'
+check_error "twice in the config file" "$file:3: duplicate key 'tag-prefix'" 'version: 2.0\ntag-prefix: ""\ntag-prefix: v\n'
 check_error "not allowed" "invalid tag-prefix" 'version: 2.0\n' 'INPUT_TAG_PREFIX=v*'
 
 echo "# Outputs"

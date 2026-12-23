@@ -12,15 +12,15 @@ version=""
 start=""
 max=""
 config="${INPUT_CONFIG:-.github/semver.yml}"
-prefix="${INPUT_TAG_PREFIX-v}"
-
-[[ $prefix =~ ^[A-Za-z0-9._/-]*$ ]] || fail "invalid tag-prefix"
+# "*" means not set, as an empty prefix is allowed.
+prefix="*"
 
 # The config is read as text so that 2.10 does not become 2.1.
 if [[ -f $config ]]; then
   value='["'\'']?([0-9.]+)["'\'']?[[:space:]]*(#.*)?$'
   version_key="^version:[[:space:]]+$value"
   max_key="^max:[[:space:]]+$value"
+  prefix_key='^tag-prefix:[[:space:]]+(""|'\'\''|["'\'']?([A-Za-z0-9._/-]+)["'\'']?)[[:space:]]*(#.*)?$'
   start_key='^start:[[:space:]]*(#.*)?$'
   item="^[[:space:]]*-[[:space:]]+$value"
   blank='^[[:space:]]*(#.*)?$'
@@ -38,6 +38,10 @@ if [[ -f $config ]]; then
       [[ -z $max ]] || fail "$config:$n: duplicate key 'max'"
       max="${BASH_REMATCH[1]}"
       in_start=0
+    elif [[ $line =~ $prefix_key ]]; then
+      [[ $prefix == "*" ]] || fail "$config:$n: duplicate key 'tag-prefix'"
+      prefix="${BASH_REMATCH[2]}"
+      in_start=0
     elif [[ $line =~ $start_key ]]; then
       ((seen_start == 0)) || fail "$config:$n: duplicate key 'start'"
       in_start=1
@@ -45,7 +49,7 @@ if [[ -f $config ]]; then
     elif ((in_start)) && [[ $line =~ $item ]]; then
       start+="${BASH_REMATCH[1]} "
     elif [[ ! $line =~ $blank && $line != '---' ]]; then
-      fail "$config:$n: expected 'version:', 'max:' or a 'start:' list"
+      fail "$config:$n: expected 'version:', 'max:', 'tag-prefix:' or a 'start:' list"
     fi
   done < "$config"
 elif [[ -z ${INPUT_VERSION:-} ]]; then
@@ -55,9 +59,15 @@ fi
 version="${INPUT_VERSION:-$version}"
 start="${INPUT_START:-$start}"
 max="${INPUT_MAX:-$max}"
+if [[ ${INPUT_TAG_PREFIX-*} != "*" ]]; then
+  prefix="$INPUT_TAG_PREFIX"
+elif [[ $prefix == "*" ]]; then
+  prefix=v
+fi
 
 [[ $version =~ ^$num\.$num(\.$num)?$ ]] || fail "version must look like 2.0 or 2.0.1"
 [[ -z $max || $max =~ ^$num$ ]] || fail "max must be a whole number like 255"
+[[ $prefix =~ ^[A-Za-z0-9._/-]*$ ]] || fail "invalid tag-prefix"
 
 next=0
 seen=" "
