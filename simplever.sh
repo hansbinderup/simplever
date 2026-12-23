@@ -11,7 +11,7 @@ num='(0|[1-9][0-9]{0,8})'
 version=""
 start=""
 max=""
-config="${INPUT_CONFIG:-.github/semver.yml}"
+config="${INPUT_CONFIG:-.github/simplever.yml}"
 # "*" means not set, as an empty prefix is allowed.
 prefix="*"
 

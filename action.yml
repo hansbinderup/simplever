@@ -12,7 +12,7 @@ inputs:
     default: ""
   config:
     description: Path to the config file
-    default: .github/semver.yml
+    default: .github/simplever.yml
   tag-prefix:
     description: Text in front of the version in git tags, "v" if it is not set anywhere. Overrides the config file.
     default: "*" # not set, as an empty prefix is allowed

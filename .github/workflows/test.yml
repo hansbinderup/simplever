@@ -39,7 +39,7 @@ jobs:
         run: diff <(jq -S . <<< "$WANT") <(jq -S . <<< "$GOT")
 
       - run: |
-          printf 'version: 99.0\nstart:\n  - 99.0.7\n' > .github/semver.yml
+          printf 'version: 99.0\nstart:\n  - 99.0.7\n' > .github/simplever.yml
           printf 'version: 98.0\ntag-prefix: other-\n' > other.yml
       - id: file
         uses: ./

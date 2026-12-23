@@ -28,8 +28,8 @@ report() { # name, expected, got
   fi
 }
 write_config() {
-  rm -f .github/semver.yml
-  [[ -z $1 ]] || printf -- "$1" > .github/semver.yml
+  rm -f .github/simplever.yml
+  [[ -z $1 ]] || printf -- "$1" > .github/simplever.yml
 }
 check() { # name, expected version, config, [VAR=value...]
   local name="$1" want="$2" got
@@ -66,7 +66,7 @@ tag() {
   git push -q origin --tags
 }
 
-file=.github/semver.yml
+file=.github/simplever.yml
 bad_line="expected 'version:', 'max:', 'tag-prefix:' or a 'start:' list"
 bad_version="version must look like 2.0 or 2.0.1"
 bad_start="start versions must look like 2.0.15 or 2.0.1.15"
@@ -157,8 +157,8 @@ check_error "start twice" "$file:3: duplicate key 'start'" 'version: 2.0\nstart:
 check_error "max twice" "$file:3: duplicate key 'max'" 'version: 2.0\nmax: 255\nmax: 100\n'
 check_error "missing file" "no version input and no config file at $file" ''
 mkdir app
-printf 'version: 2.1\n' > app/semver.yml
-check "other path" 2.1.1 'version: 2.0\n' INPUT_CONFIG=app/semver.yml
+printf 'version: 2.1\n' > app/simplever.yml
+check "other path" 2.1.1 'version: 2.0\n' INPUT_CONFIG=app/simplever.yml
 check_error "missing file at other path" "no version input and no config file at nope.yml" 'version: 2.0\n' INPUT_CONFIG=nope.yml
 
 echo "# Inputs"

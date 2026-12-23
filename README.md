@@ -9,7 +9,7 @@ A [blazingly fast](#benchmarks) GitHub Action that gives you the next version nu
 
 ## Quick start
 
-**1. Choose a release line** in `.github/semver.yml`:
+**1. Choose a release line** in `.github/simplever.yml`:
 
 ```yaml
 version: 2.0
@@ -56,7 +56,7 @@ Tags for other lines and pre-releases such as `v2.0.4-rc.1` are ignored. The num
 
 ## Settings
 
-Put these in `.github/semver.yml`, or set them under `with:` in the workflow. Only `version` is required.
+Put these in `.github/simplever.yml`, or set them under `with:` in the workflow. Only `version` is required.
 
 | Name | Example | What it does |
 | --- | --- | --- |
@@ -174,7 +174,7 @@ A prefix can contain letters, digits, `.`, `_`, `/` and `-`.
 
 ### Version several projects in one repository
 
-Each prefix is counted on its own. Give every project a config file with its own prefix, such as `app/semver.yml`:
+Each prefix is counted on its own. Give every project a config file with its own prefix, such as `app/simplever.yml`:
 
 ```yaml
 version: 2.0
@@ -187,11 +187,11 @@ Then point to the files in the workflow:
 - id: app
   uses: hansbinderup/simplever@v1
   with:
-    config: app/semver.yml
+    config: app/simplever.yml
 - id: firmware
   uses: hansbinderup/simplever@v1
   with:
-    config: firmware/semver.yml
+    config: firmware/simplever.yml
 ```
 
 ## Troubleshooting
@@ -200,7 +200,7 @@ When something is wrong, the step fails and sets no outputs.
 
 | Message | What to do |
 | --- | --- |
-| `no version input and no config file` | Add `.github/semver.yml` or set `version`. Check that `actions/checkout` runs first. |
+| `no version input and no config file` | Add `.github/simplever.yml` or set `version`. Check that `actions/checkout` runs first. |
 | `version must look like 2.0 or 2.0.1` | Use two or three numbers, without a prefix or leading zeros. |
 | `start versions must look like…` | Write full versions, such as `2.0.15` and not `2.0`. |
 | `start has more than one version` | Keep one entry per line. |
